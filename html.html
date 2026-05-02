@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake News Detector</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        textarea {
+            width: 60%;
+            height: 120px;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            margin-top: 20px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #22c55e;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📰 Fake News Detector</h1>
+
+    <textarea id="text" placeholder="Paste news here..."></textarea>
+
+    <br>
+
+    <button onclick="checkNews()">Analyze</button>
+
+<div id="result"></div>
+<p style="margin-top: 20px; color: #94a3b8; font-size: 13px;">
+    ⚠️ This model detects writing patterns, not factual truth. Results may not be 100% accurate.
+</p>
+    <script>
+    async function checkNews() {
+        const text = document.getElementById("text").value;
+
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ text: text })
+        });
+
+        const data = await response.json();
+
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerText = "Result: " + data.prediction + 
+            " — Confidence: " + (data.confidence * 100).toFixed(2) + "%";
+
+        if (data.prediction === "REAL") {
+            resultDiv.style.color = "lightgreen";
+        } else {
+            resultDiv.style.color = "red";
+        }
+    }
+</script>
+
+</body>
+</html>
